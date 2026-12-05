@@ -5,6 +5,8 @@ use Illuminate\Console\Scheduling\ScheduleResumeCommand;
 use Illuminate\Console\Signals;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Console\EventCacheCommand;
+use Illuminate\Foundation\Console\EventClearCommand;
 use Roots\Acorn\Application;
 use Roots\Acorn\Console\Kernel;
 use Roots\Acorn\Tests\Test\TestCase;
@@ -58,4 +60,15 @@ it('registers schedule:pause and schedule:resume', function () {
         ->toBeInstanceOf(ScheduleResumeCommand::class)
         ->and($kernel->findCommand('schedule:continue'))
         ->toBeInstanceOf(ScheduleResumeCommand::class);
+});
+
+it('registers event:cache and event:clear', function () {
+    $this->app->instance('files', new Filesystem());
+
+    $kernel = new Kernel($this->app, new Dispatcher($this->app));
+
+    expect($kernel->findCommand('event:cache'))
+        ->toBeInstanceOf(EventCacheCommand::class)
+        ->and($kernel->findCommand('event:clear'))
+        ->toBeInstanceOf(EventClearCommand::class);
 });
