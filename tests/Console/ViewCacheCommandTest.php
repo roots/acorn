@@ -160,6 +160,15 @@ it('renders cached views and reuses loaders without writing after a move', funct
     'install with relative hashes' => [true, true],
 ]);
 
+it('skips view paths that do not exist', function () {
+    $compiled = ($this->compiledDir)();
+    $base = ($this->theme)(temp('view_cache/' . uniqid()));
+
+    $app = ($this->makeApp)($base, $compiled, ['paths' => ["{$base}/missing", "{$base}/resources/views"]]);
+
+    expect(($this->cache)($app))->toBe(0)->and(glob("{$compiled}/*-loader.php"))->toHaveCount(count($this->views));
+});
+
 it('clears stale compiled views on single sites', function () {
     $compiled = ($this->compiledDir)();
     touch("{$compiled}/stale.php");
