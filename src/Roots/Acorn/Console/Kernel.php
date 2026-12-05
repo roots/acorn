@@ -2,7 +2,6 @@
 
 namespace Roots\Acorn\Console;
 
-use Illuminate\Cache\Console\ClearCommand;
 use Illuminate\Cache\Console\ForgetCommand;
 use Illuminate\Console\Scheduling\ScheduleClearCacheCommand;
 use Illuminate\Console\Scheduling\ScheduleFinishCommand;
@@ -66,6 +65,7 @@ use Roots\Acorn\Bootstrap\RegisterFacades;
 use Roots\Acorn\Console\Commands\AboutCommand;
 use Roots\Acorn\Console\Commands\AcornInitCommand;
 use Roots\Acorn\Console\Commands\AcornInstallCommand;
+use Roots\Acorn\Console\Commands\CacheClearCommand;
 use Roots\Acorn\Console\Commands\ComposerMakeCommand;
 use Roots\Acorn\Console\Commands\ConfigCacheCommand;
 use Roots\Acorn\Console\Commands\KeyGenerateCommand;
@@ -84,7 +84,6 @@ class Kernel extends FoundationConsoleKernel
      * @var array
      */
     protected $commands = [
-        ClearCommand::class,
         ForgetCommand::class,
         DbCommand::class,
         SeedCommand::class,
@@ -139,6 +138,7 @@ class Kernel extends FoundationConsoleKernel
         AboutCommand::class,
         AcornInitCommand::class,
         AcornInstallCommand::class,
+        CacheClearCommand::class,
         ComposerMakeCommand::class,
         ConfigCacheCommand::class,
         KeyGenerateCommand::class,
