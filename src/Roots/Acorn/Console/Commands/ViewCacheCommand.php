@@ -60,4 +60,30 @@ class ViewCacheCommand extends FoundationViewCacheCommand
             ->filter(fn ($view) => $factory->exists($view))
             ->each(fn ($view) => $factory->make($view)->makeLoader());
     }
+
+    /**
+     * Get all of the possible view paths.
+     *
+     * Missing paths are skipped, like the view finder does when rendering.
+     * Acorn's default paths include theme directories that may not exist.
+     * They're dropped before the nesting check so they can't hide an existing one.
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    protected function paths()
+    {
+        $finder = $this->laravel['view']->getFinder();
+
+        $paths = (new Collection($finder->getPaths()))
+            ->merge((new Collection($finder->getHints()))->flatten())
+            ->filter(fn ($path) => is_dir($path))
+            ->unique();
+
+        return $paths
+            ->reject(fn ($path) => $paths->contains(function ($existing) use ($path) {
+                return $existing !== $path
+                && str_starts_with(realpath($path) ?: $path, realpath($existing) ?: $existing);
+            }))
+            ->values();
+    }
 }
