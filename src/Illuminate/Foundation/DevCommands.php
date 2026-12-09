@@ -15,8 +15,6 @@ class DevCommands
 {
     /**
      * The resolved NodePackageManager instance.
-     *
-     * @var NodePackageManager|null
      */
     protected static ?NodePackageManager $packageManager = null;
 
@@ -59,8 +57,6 @@ class DevCommands
 
     /**
      * The mode in which the "dev" command should run.
-     *
-     * @var DevCommandMode
      */
     protected static DevCommandMode $mode = DevCommandMode::TABS;
 
@@ -94,15 +90,11 @@ class DevCommands
 
     /**
      * How many lines of output to buffer for each command when running in tabbed mode.
-     *
-     * @var int|null
      */
     protected static ?int $bufferSize = null;
 
     /**
      * How many lines of output to buffer total when running in stream mode.
-     *
-     * @var int|null
      */
     protected static ?int $streamBufferSize = null;
 
@@ -131,10 +123,6 @@ class DevCommands
 
     /**
      * Register a development command.
-     *
-     * @param  string  $command
-     * @param  string|null  $name
-     * @return DevCommand
      */
     public static function register(string $command, ?string $name = null): DevCommand
     {
@@ -159,10 +147,6 @@ class DevCommands
 
     /**
      * Registers an Artisan command, automatically prefixing it with "php artisan".
-     *
-     * @param  string  $command
-     * @param  string|null  $name
-     * @return DevCommand
      */
     public static function artisan(string $command, ?string $name = null): DevCommand
     {
@@ -171,10 +155,6 @@ class DevCommands
 
     /**
      * Registers a Node command, automatically prefixing it with the detected package manager's run command.
-     *
-     * @param  string  $command
-     * @param  string|null  $name
-     * @return DevCommand
      */
     public static function node(string $command, ?string $name = null): DevCommand
     {
@@ -183,10 +163,6 @@ class DevCommands
 
     /**
      * Registers a Node command, automatically prefixing it with the detected package manager's exec command.
-     *
-     * @param  string  $command
-     * @param  string|null  $name
-     * @return DevCommand
      */
     public static function nodeExec(string $command, ?string $name = null): DevCommand
     {
@@ -229,8 +205,6 @@ class DevCommands
      * Set the mode to inline, where all commands are run in the same terminal window.
      *
      * No-op on Windows.
-     *
-     * @return void
      */
     public static function inline(): void
     {
@@ -241,8 +215,6 @@ class DevCommands
      * Set the mode to stream, where all commands are run in the same terminal window, but their output is interactive within a TUI.
      *
      * No-op on Windows.
-     *
-     * @return void
      */
     public static function stream(): void
     {
@@ -253,8 +225,6 @@ class DevCommands
      * Set the mode to tabs, where each command is run in its own terminal tab.
      *
      * No-op on Windows.
-     *
-     * @return void
      */
     public static function tabs(): void
     {
@@ -263,8 +233,6 @@ class DevCommands
 
     /**
      * Get the mode in which the "dev" command should run.
-     *
-     * @return DevCommandMode
      */
     public static function mode(): DevCommandMode
     {
@@ -273,8 +241,6 @@ class DevCommands
 
     /**
      * Enable timestamps in the output of the "dev" command.
-     *
-     * @return void
      */
     public static function withTimestamps(): void
     {
@@ -283,8 +249,6 @@ class DevCommands
 
     /**
      * Determine if timestamps should be included in the output of the "dev" command.
-     *
-     * @return bool
      */
     public static function shouldIncludeTimestamps(): bool
     {
@@ -293,8 +257,6 @@ class DevCommands
 
     /**
      * Disable automatic restart of a "dev" command when it fails.
-     *
-     * @return void
      */
     public static function disableAutoRestart(): void
     {
@@ -303,8 +265,6 @@ class DevCommands
 
     /**
      * Determine if a "dev" command should automatically restart when it fails.
-     *
-     * @return bool
      */
     public static function shouldAutoRestart(): bool
     {
@@ -315,9 +275,6 @@ class DevCommands
      * Set the number of lines of output to buffer for each command when running in tabbed mode.
      *
      * No-op on Windows.
-     *
-     * @param  int  $lines
-     * @return void
      */
     public static function bufferSize(int $lines): void
     {
@@ -326,8 +283,6 @@ class DevCommands
 
     /**
      * Get the number of lines of output to buffer for each command when running in tabbed mode.
-     *
-     * @return int|null
      */
     public static function getBufferSize(): ?int
     {
@@ -338,9 +293,6 @@ class DevCommands
      * Set the number of lines of output to buffer total when running in stream mode.
      *
      * No-op on Windows.
-     *
-     * @param  int  $lines
-     * @return void
      */
     public static function streamBufferSize(int $lines): void
     {
@@ -349,8 +301,6 @@ class DevCommands
 
     /**
      * Get the number of lines of output to buffer total when running in stream mode.
-     *
-     * @return int|null
      */
     public static function getStreamBufferSize(): ?int
     {
@@ -359,9 +309,6 @@ class DevCommands
 
     /**
      * Sort the given commands.
-     *
-     * @param  array  $commands
-     * @return array
      */
     protected static function applyOrder(array $commands): array
     {
@@ -378,9 +325,6 @@ class DevCommands
 
     /**
      * Fill in any empty colors in the given commands array, ensuring each command has a color assigned.
-     *
-     * @param  array  $commands
-     * @return array
      */
     protected static function fillInEmptyColors(array $commands): array
     {
@@ -395,9 +339,6 @@ class DevCommands
 
     /**
      * Get a color for a command, ensuring that colors are reused only after all available colors have been used at least once.
-     *
-     * @param  array  $commands
-     * @return string
      */
     protected static function getColor(array $commands): string
     {
@@ -436,7 +377,6 @@ class DevCommands
      * Determine the registration priority from a debug backtrace.
      *
      * @param  array<int, array{'file': string, 'line': int, 'class'?: string, 'function'?: string}>  $trace
-     * @return int
      */
     protected static function resolvePriority(array $trace): int
     {
@@ -472,7 +412,6 @@ class DevCommands
      * Set the commands that should be included when running the "dev" command.
      *
      * @param  string  ...$names
-     * @return void
      */
     public static function only(...$names): void
     {
@@ -483,7 +422,6 @@ class DevCommands
      * Set the commands that should be excluded when running the "dev" command.
      *
      * @param  string  ...$names
-     * @return void
      */
     public static function except(...$names): void
     {
@@ -494,7 +432,6 @@ class DevCommands
      * Set the order in which named commands should run when running the "dev" command.
      *
      * @param  array<int, string>  $names
-     * @return void
      */
     public static function order(array $names): void
     {
@@ -503,8 +440,6 @@ class DevCommands
 
     /**
      * Exclude any commands from the vendor directory.
-     *
-     * @return void
      */
     public static function withoutVendorCommands(): void
     {
@@ -513,8 +448,6 @@ class DevCommands
 
     /**
      * Exclude the framework's default commands.
-     *
-     * @return void
      */
     public static function withoutDefaultCommands(): void
     {
@@ -523,8 +456,6 @@ class DevCommands
 
     /**
      * Resolve and return the NodePackageManager instance.
-     *
-     * @return NodePackageManager
      */
     protected static function getPackageManager(): NodePackageManager
     {
