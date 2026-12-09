@@ -65,7 +65,6 @@ class EventListCommand extends Command
     /**
      * Display events and their listeners in JSON.
      *
-     * @param  \Illuminate\Support\Collection  $events
      * @return void
      */
     protected function displayJson(Collection $events)
@@ -83,7 +82,6 @@ class EventListCommand extends Command
     /**
      * Display the events and their listeners for the CLI.
      *
-     * @param  \Illuminate\Support\Collection  $events
      * @return void
      */
     protected function displayForCli(Collection $events)
@@ -131,7 +129,7 @@ class EventListCommand extends Command
                     $events[$event][] = $this->stringifyClosure($rawListener);
                 } elseif (is_array($rawListener) && count($rawListener) === 2) {
                     if (is_object($rawListener[0])) {
-                        $rawListener[0] = get_class($rawListener[0]);
+                        $rawListener[0] = $rawListener[0]::class;
                     }
 
                     $events[$event][] = $this->appendListenerInterfaces(implode('@', $rawListener));
@@ -187,7 +185,6 @@ class EventListCommand extends Command
     /**
      * Get a displayable string representation of a Closure listener.
      *
-     * @param  \Closure  $rawListener
      * @return string
      */
     protected function stringifyClosure(Closure $rawListener)
