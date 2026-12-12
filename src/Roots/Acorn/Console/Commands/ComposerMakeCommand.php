@@ -68,7 +68,7 @@ class ComposerMakeCommand extends GeneratorCommand
     {
         $stub = parent::buildClass($name);
 
-        return $this->replaceViews($stub, explode(' ', $this->option('views')));
+        return $this->replaceViews($stub, $this->option('views'));
     }
 
     /**
@@ -80,6 +80,14 @@ class ComposerMakeCommand extends GeneratorCommand
      */
     protected function replaceViews($stub, $views)
     {
+        // --views may be repeated (--views=index --views=partials.header)
+        // and each value may itself be a space- or comma-separated list.
+        $views = collect(is_array($views) ? $views : [$views])
+            ->flatMap(fn ($view) => preg_split('/[\s,]+/', (string) $view))
+            ->filter()
+            ->map(fn ($view) => str_replace(['\\', "'"], ['\\\\', "\\'"], $view))
+            ->all();
+
         $views = implode("',\n        '", $views);
 
         return str_replace('DummyViews', empty($views) ? '//' : "'{$views}'", $stub);
@@ -94,7 +102,7 @@ class ComposerMakeCommand extends GeneratorCommand
     {
         return [
             ['force', null, InputOption::VALUE_NONE, 'Create the class even if the view composer already exists'],
-            ['views', null, InputOption::VALUE_NONE, 'Create a view composer with a pre-defined set of views'],
+            ['views', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'The views served by the composer (may be repeated, or space/comma separated)'],
         ];
     }
 }
