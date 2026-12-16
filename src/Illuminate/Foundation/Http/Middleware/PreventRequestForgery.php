@@ -16,6 +16,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\InteractsWithTime;
 use Symfony\Component\HttpFoundation\Cookie;
 
+use function in_array;
+use function is_string;
+
 class PreventRequestForgery
 {
     use ExcludesPaths,
@@ -97,7 +100,7 @@ class PreventRequestForgery
             $this->hasValidOrigin($request) ||
             $this->tokensMatch($request)
         ) {
-            return tap($next($request), function ($response) use ($request) {
+            return tap($next($request), function ($response) use ($request): void {
                 if ($this->shouldAddXsrfTokenCookie()) {
                     $this->addCookieToResponse($request, $response);
                 }

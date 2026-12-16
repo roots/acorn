@@ -18,6 +18,9 @@ use Iterator;
 use RuntimeException;
 use Throwable;
 
+use function func_get_args;
+use function is_null;
+
 class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJobProvider, PrunableFailedJobProvider
 {
     /**
@@ -188,7 +191,7 @@ class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJo
     {
         return Http::withoutGlobalConfiguration(fn () => Http::connectTimeout(10)
             ->timeout(10)
-            ->retry(10, fn ($attempt) => 500 * (2 ** ($attempt - 1)), when: function (Throwable $e) {
+            ->retry(10, fn ($attempt) => 500 * (2 ** ($attempt - 1)), when: function (Throwable $e): bool {
                 if ($e instanceof RequestException && $e->response->status() === 403) {
                     return false;
                 }

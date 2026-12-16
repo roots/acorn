@@ -11,6 +11,10 @@ use Laravel\Octane\Events\RequestTerminated;
 use Laravel\Octane\Events\TaskReceived;
 use Laravel\Octane\Events\TickReceived;
 
+use function array_slice;
+use function count;
+use function strlen;
+
 class Listener
 {
     /**
@@ -29,12 +33,12 @@ class Listener
     {
         $events->listen(QueryExecuted::class, $this->onQueryExecuted(...));
 
-        $events->listen([JobProcessing::class, JobProcessed::class], function () {
+        $events->listen([JobProcessing::class, JobProcessed::class], function (): void {
             $this->queries = [];
         });
 
         if (isset($_SERVER['LARAVEL_OCTANE'])) {
-            $events->listen([RequestReceived::class, TaskReceived::class, TickReceived::class, RequestTerminated::class], function () {
+            $events->listen([RequestReceived::class, TaskReceived::class, TickReceived::class, RequestTerminated::class], function (): void {
                 $this->queries = [];
             });
         }

@@ -13,6 +13,9 @@ use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
+use function is_array;
+use function is_null;
+
 trait MakesHttpRequests
 {
     /**
@@ -625,7 +628,7 @@ trait MakesHttpRequests
      */
     protected function transformHeadersToServerVars(array $headers)
     {
-        return (new Collection(array_merge($this->defaultHeaders, $headers)))->mapWithKeys(function ($value, $name) {
+        return (new Collection(array_merge($this->defaultHeaders, $headers)))->mapWithKeys(function ($value, $name): array {
             $name = strtr(strtoupper($name), '-', '_');
 
             return [$this->formatServerHeaderKey($name) => $value];
@@ -738,7 +741,7 @@ trait MakesHttpRequests
      */
     protected function createTestResponse($response, $request)
     {
-        return tap(TestResponse::fromBaseResponse($response, $request), function ($response) {
+        return tap(TestResponse::fromBaseResponse($response, $request), function ($response): void {
             $response->withExceptions(
                 $this->app->bound(LoggedExceptionCollection::class)
                     ? $this->app->make(LoggedExceptionCollection::class)

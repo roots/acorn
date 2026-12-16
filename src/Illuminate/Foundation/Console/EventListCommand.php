@@ -10,6 +10,14 @@ use Illuminate\Support\Collection;
 use ReflectionFunction;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_object;
+use function is_string;
+
 #[AsCommand(name: 'event:list')]
 class EventListCommand extends Command
 {
@@ -69,7 +77,7 @@ class EventListCommand extends Command
      */
     protected function displayJson(Collection $events)
     {
-        $data = $events->map(function ($listeners, $event) {
+        $data = $events->map(function ($listeners, $event): array {
             return [
                 'event' => strip_tags($this->appendEventInterfaces($event)),
                 'listeners' => (new Collection($listeners))->map(fn ($listener) => strip_tags($listener))->values()->all(),
@@ -88,7 +96,7 @@ class EventListCommand extends Command
     {
         $this->newLine();
 
-        $events->each(function ($listeners, $event) {
+        $events->each(function ($listeners, $event): void {
             $this->components->twoColumnDetail($this->appendEventInterfaces($event));
             $this->components->bulletList($listeners);
         });

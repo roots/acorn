@@ -13,7 +13,12 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
+use function count;
+use function extension_loaded;
 use function Illuminate\Support\php_binary;
+use function in_array;
+use function is_int;
+use function is_null;
 use function Termwind\terminal;
 
 #[AsCommand(name: 'serve')]
@@ -201,7 +206,7 @@ class ServeCommand extends Command
             return $this->shouldPassThroughEnvironmentVariable($key) ? [$key => $value] : [$key => false];
         })->merge(['PHP_CLI_SERVER_WORKERS' => $this->phpServerWorkers])->all());
 
-        $this->trap(fn () => [SIGTERM, SIGINT, SIGHUP, SIGUSR1, SIGUSR2, SIGQUIT], function ($signal) use ($process) {
+        $this->trap(fn (): array => [SIGTERM, SIGINT, SIGHUP, SIGUSR1, SIGUSR2, SIGQUIT], function ($signal) use ($process): never {
             if ($process->isRunning()) {
                 $this->stopProcess($process, 10, $signal);
             }
@@ -374,7 +379,7 @@ class ServeCommand extends Command
      */
     protected function handleProcessOutput()
     {
-        return function ($type, $buffer) {
+        return function ($type, $buffer): void {
             $this->outputBuffer .= $buffer;
 
             $this->flushOutputBuffer();
@@ -395,7 +400,7 @@ class ServeCommand extends Command
         $lines
             ->map(fn ($line) => trim($line))
             ->filter()
-            ->each(function ($line) {
+            ->each(function ($line): void {
                 if ((new Stringable($line))->contains('Development Server (http')) {
                     if ($this->serverRunningHasBeenDisplayed === false) {
                         $this->serverRunningHasBeenDisplayed = true;

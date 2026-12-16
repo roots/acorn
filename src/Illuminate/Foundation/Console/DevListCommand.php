@@ -10,6 +10,9 @@ use Laravel\Prompts\Prompt;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
+use function count;
+use function sprintf;
+
 #[AsCommand(name: 'dev:list')]
 class DevListCommand extends Command
 {
@@ -132,14 +135,14 @@ class DevListCommand extends Command
         if ($this->option('filter')) {
             $commands = array_filter(
                 $commands,
-                fn ($command) => str_contains($command['name'], $this->option('filter')) || str_contains($command['command'], $this->option('filter')),
+                fn ($command): bool => str_contains($command['name'], $this->option('filter')) || str_contains($command['command'], $this->option('filter')),
             );
         }
 
         if ($this->option('except-vendor')) {
             $commands = array_filter(
                 $commands,
-                fn ($command) => ! $this->isVendorCommand($command),
+                fn ($command): bool => ! $this->isVendorCommand($command),
             );
         }
 
