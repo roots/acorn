@@ -4,6 +4,8 @@ namespace Illuminate\Foundation\Testing;
 
 use Illuminate\Database\DatabaseTransactionsManager as BaseManager;
 
+use function count;
+
 class DatabaseTransactionsManager extends BaseManager
 {
     /**
@@ -13,8 +15,6 @@ class DatabaseTransactionsManager extends BaseManager
 
     /**
      * Create a new database transaction manager instance.
-     *
-     * @param  array  $connectionsTransacting
      */
     public function __construct(array $connectionsTransacting)
     {

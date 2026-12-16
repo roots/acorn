@@ -17,16 +17,11 @@ use Illuminate\Support\Traits\Conditionable;
 use LogicException;
 use Throwable;
 
+use function is_null;
+
 class PendingDispatch
 {
     use Conditionable, InteractsWithUniqueJobs, ReadsQueueAttributes;
-
-    /**
-     * The job.
-     *
-     * @var mixed
-     */
-    protected $job;
 
     /**
      * Indicates if the job should be dispatched immediately after sending the response.
@@ -38,11 +33,10 @@ class PendingDispatch
     /**
      * Create a new pending job dispatch.
      *
-     * @param  mixed  $job
+     * @param  mixed  $job  The job.
      */
-    public function __construct($job)
+    public function __construct(protected $job)
     {
-        $this->job = $job;
     }
 
     /**
