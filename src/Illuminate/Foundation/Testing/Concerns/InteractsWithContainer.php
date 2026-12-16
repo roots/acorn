@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Vite as ViteFacade;
 use Illuminate\Support\HtmlString;
 use Mockery;
 
+use function func_get_args;
+
 trait InteractsWithContainer
 {
     /**
@@ -239,7 +241,7 @@ trait InteractsWithContainer
             $this->originalMix = app(Mix::class);
         }
 
-        $this->swap(Mix::class, function () {
+        $this->swap(Mix::class, function (): HtmlString {
             return new HtmlString('');
         });
 

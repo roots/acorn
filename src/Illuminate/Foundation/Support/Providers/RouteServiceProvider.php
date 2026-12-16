@@ -8,6 +8,8 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Traits\ForwardsCalls;
 
+use function is_null;
+
 /**
  * @mixin \Illuminate\Routing\Router
  */
@@ -50,7 +52,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->booted(function () {
+        $this->booted(function (): void {
             $this->setRootControllerNamespace();
 
             if ($this->routesAreCached()) {
@@ -58,7 +60,7 @@ class RouteServiceProvider extends ServiceProvider
             } else {
                 $this->loadRoutes();
 
-                $this->app->booted(function () {
+                $this->app->booted(function (): void {
                     $this->app['router']->getRoutes()->refreshNameLookups();
                     $this->app['router']->getRoutes()->refreshActionLookups();
                 });
@@ -143,7 +145,7 @@ class RouteServiceProvider extends ServiceProvider
             return;
         }
 
-        $this->app->booted(function () {
+        $this->app->booted(function (): void {
             require $this->app->getCachedRoutesPath();
         });
     }

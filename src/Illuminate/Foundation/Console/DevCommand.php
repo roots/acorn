@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\NodePackageManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function extension_loaded;
+use function sprintf;
 use function Termwind\terminal;
 
 /**
@@ -110,7 +112,7 @@ class DevCommand extends Command
         ])
             ->filter()
             ->keys()
-            ->map(fn ($flag) => "--$flag");
+            ->map(fn ($flag): string => "--$flag");
 
         if ($bufferSize = $this->option('buffer-size') ?? DevCommands::getBufferSize()) {
             $flags->push('--buffer-size='.escapeshellarg($bufferSize));
@@ -155,7 +157,7 @@ class DevCommand extends Command
                     '<fg=%s>[%s]</>%s%s',
                     $devCommand['color'],
                     $devCommand['name'],
-                    str_repeat(' ', ($longestName - strlen($devCommand['name'])) + 1),
+                    str_repeat(' ', ($longestName - \strlen($devCommand['name'])) + 1),
                     $devCommand['command'],
                 ),
             );

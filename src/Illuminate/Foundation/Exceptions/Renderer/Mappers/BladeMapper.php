@@ -13,6 +13,9 @@ use ReflectionProperty;
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
 use Throwable;
 
+use function count;
+use function sprintf;
+
 /*
  * This file contains parts of https://github.com/spatie/laravel-ignition.
  *
@@ -145,7 +148,7 @@ class BladeMapper
      */
     protected function filterViewData(array $data)
     {
-        return array_filter($data, function ($value, $key) {
+        return array_filter($data, function ($value, $key): bool {
             if ($key === 'app') {
                 return ! $value instanceof Application;
             }
