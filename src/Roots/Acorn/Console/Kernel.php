@@ -68,11 +68,13 @@ use Roots\Acorn\Console\Commands\AcornInitCommand;
 use Roots\Acorn\Console\Commands\AcornInstallCommand;
 use Roots\Acorn\Console\Commands\ComposerMakeCommand;
 use Roots\Acorn\Console\Commands\ConfigCacheCommand;
+use Roots\Acorn\Console\Commands\DownCommand;
 use Roots\Acorn\Console\Commands\KeyGenerateCommand;
 use Roots\Acorn\Console\Commands\OptimizeClearCommand;
 use Roots\Acorn\Console\Commands\OptimizeCommand;
 use Roots\Acorn\Console\Commands\RouteCacheCommand;
 use Roots\Acorn\Console\Commands\SummaryCommand;
+use Roots\Acorn\Console\Commands\UpCommand;
 use Roots\Acorn\Console\Commands\VendorPublishCommand;
 use Roots\Acorn\Console\Commands\ViewCacheCommand;
 
@@ -141,11 +143,13 @@ class Kernel extends FoundationConsoleKernel
         AcornInstallCommand::class,
         ComposerMakeCommand::class,
         ConfigCacheCommand::class,
+        DownCommand::class,
         KeyGenerateCommand::class,
         OptimizeClearCommand::class,
         OptimizeCommand::class,
         RouteCacheCommand::class,
         SummaryCommand::class,
+        UpCommand::class,
         VendorPublishCommand::class,
         ViewCacheCommand::class,
     ];

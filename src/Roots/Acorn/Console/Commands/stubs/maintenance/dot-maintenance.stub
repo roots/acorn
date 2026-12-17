@@ -1,0 +1,60 @@
+<?php
+
+/*
+ * Created by `wp acorn down`. Removed by `wp acorn up`.
+ *
+ * WordPress loads this file before plugins and themes, so it only uses plain PHP.
+ * The secret is stored as a hash because this file lives in the web root.
+ */
+
+$upgrading = time();
+
+if (in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
+    $upgrading = 0;
+
+    return;
+}
+
+$acornSecret = {{ secret }};
+
+if ($acornSecret === null) {
+    return;
+}
+
+$acornPath = trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+$acornCookie = json_decode((string) base64_decode($_COOKIE['acorn_maintenance'] ?? '', true), true);
+
+if (
+    is_array($acornCookie)
+    && is_numeric($acornCookie['expires_at'] ?? null)
+    && is_string($acornCookie['mac'] ?? null)
+    && hash_equals(hash_hmac('sha256', (string) $acornCookie['expires_at'], $acornSecret), $acornCookie['mac'])
+    && (int) $acornCookie['expires_at'] >= time()
+) {
+    $upgrading = 0;
+
+    return;
+}
+
+if ($acornPath !== '' && hash_equals($acornSecret, hash('sha256', $acornPath))) {
+    $acornExpires = time() + 12 * 3600;
+
+    setcookie(
+        'acorn_maintenance',
+        base64_encode(json_encode([
+            'expires_at' => $acornExpires,
+            'mac' => hash_hmac('sha256', (string) $acornExpires, $acornSecret),
+        ])),
+        [
+            'expires' => $acornExpires,
+            'path' => '/',
+            'secure' => ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ],
+    );
+
+    header('Location: /', true, 302);
+
+    exit;
+}
