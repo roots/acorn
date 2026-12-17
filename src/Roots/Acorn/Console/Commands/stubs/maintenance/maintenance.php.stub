@@ -1,0 +1,42 @@
+<?php
+
+// {{ marker }}
+// Created by `wp acorn down`. Removed by `wp acorn up`.
+
+$acorn = {{ payload }};
+
+$acornPath = '/' . trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+$acornAccept = strtolower(explode(',', $_SERVER['HTTP_ACCEPT'] ?? '')[0]);
+$acornJson = (
+    (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest' && empty($_SERVER['HTTP_X_PJAX']))
+    || str_contains($acornAccept, '/json')
+    || str_contains($acornAccept, '+json')
+);
+
+if (! $acornJson && $acorn['redirect'] !== null && $acorn['redirect'] !== $acornPath) {
+    header('Location: ' . $acorn['redirect'], true, 302);
+
+    die();
+}
+
+http_response_code($acorn['status']);
+
+if ($acorn['retry'] !== null) {
+    header('Retry-After: ' . $acorn['retry']);
+}
+
+if ($acorn['refresh'] !== null) {
+    header('Refresh: ' . $acorn['refresh']);
+}
+
+if ($acornJson) {
+    header('Content-Type: application/json');
+    echo json_encode(['message' => 'Service Unavailable']);
+
+    die();
+}
+
+header('Content-Type: text/html; charset=utf-8');
+echo $acorn['template'];
+
+die();
