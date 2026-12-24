@@ -4,7 +4,10 @@ namespace Roots\Acorn\Configuration\Concerns;
 
 use Illuminate\Support\Env;
 use Illuminate\Support\Str;
+use Roots\Acorn\Application;
+use Roots\Acorn\Bootstrap\RegisterFacades;
 use Roots\Acorn\Filesystem\Filesystem;
+use RuntimeException;
 
 trait Paths
 {
@@ -157,9 +160,41 @@ trait Paths
             'framework/sessions',
             'logs',
         ] as $directory) {
-            $files->ensureDirectoryExists("{$path}/{$directory}", 0o755, true);
+            if ($files->isDirectory("{$path}/{$directory}")) {
+                continue;
+            }
+
+            $files->makeDirectory("{$path}/{$directory}", 0o755, true, true);
         }
 
+        // Another storage path can still be passed to `withPaths()`, so wait until the manifests are needed.
+        $this->app->beforeBootstrapping(RegisterFacades::class, fn (
+            Application $app,
+        ) => $this->ensureFallbackStorageIsUsable($app, $path));
+
         return $path;
+    }
+
+    /**
+     * Ensure that the package and service manifests can be read from or written to the fallback storage path.
+     *
+     * @throws RuntimeException
+     */
+    protected function ensureFallbackStorageIsUsable(Application $app, string $path): void
+    {
+        if ($app->storagePath() !== $path) {
+            return;
+        }
+
+        foreach ([$app->getCachedPackagesPath(), $app->getCachedServicesPath()] as $manifest) {
+            if (! Str::startsWith($manifest, $path) || is_file($manifest) || is_writable(dirname($manifest))) {
+                continue;
+            }
+
+            throw new RuntimeException(
+                "The Acorn storage directory [{$path}] must be present and writable. "
+                . 'Set ACORN_STORAGE_PATH to a writable directory: https://roots.io/acorn/docs/hosting/',
+            );
+        }
     }
 }
