@@ -5,6 +5,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Roots\Acorn\Application;
 use Roots\Acorn\Exceptions\SkipProviderException;
 use Roots\Acorn\PackageManifest;
+use Roots\Acorn\Tests\Test\Stubs\ApplicationWithFailingBaseProvider;
 use Roots\Acorn\Tests\Test\Stubs\BootableServiceProvider;
 use Roots\Acorn\Tests\Test\TestCase;
 
@@ -148,6 +149,73 @@ it('boots a provider', function () {
     $app->register($provider);
 
     $app->boot();
+});
+
+it('preserves the original error when a base provider fails during construction with missing cache storage', function () {
+    $this->stub('get_option', fn () => []);
+
+    $exception = null;
+
+    try {
+        new ApplicationWithFailingBaseProvider(temp('early_provider_failure/missing-storage'));
+    } catch (Throwable $e) {
+        $exception = $e;
+    }
+
+    expect($exception)->toBeInstanceOf(SkipProviderException::class)
+        ->and($exception->getMessage())->toContain('the original error')
+        ->and($exception->getMessage())->not->toContain('must be present and writable')
+        ->and($exception->getPrevious())->toBeInstanceOf(RuntimeException::class)
+        ->and($exception->getPrevious()->getMessage())->toBe('the original error');
+});
+
+it('preserves the original error when a base provider fails during construction with cache storage present', function () {
+    $this->stub('get_option', fn () => []);
+
+    $basePath = temp('early_provider_failure/with-storage');
+
+    mkdir("{$basePath}/storage/framework/cache", 0o777, true);
+
+    $exception = null;
+
+    try {
+        new ApplicationWithFailingBaseProvider($basePath);
+    } catch (Throwable $e) {
+        $exception = $e;
+    }
+
+    expect($exception)->toBeInstanceOf(SkipProviderException::class)
+        ->and($exception->getMessage())->toContain('the original error')
+        ->and($exception->getMessage())->not->toContain('is not instantiable')
+        ->and($exception->getPrevious())->toBeInstanceOf(RuntimeException::class)
+        ->and($exception->getPrevious()->getMessage())->toBe('the original error');
+});
+
+it('gracefully skips a provider that fails to register after initialization', function () {
+    $handler = mock(ExceptionHandler::class);
+    $manifest = mock(PackageManifest::class);
+    $app = new Application();
+
+    $app['env'] = 'not-local-dev';
+
+    $app->singleton(ExceptionHandler::class, fn () => $handler);
+    $app->singleton(Illuminate\Foundation\PackageManifest::class, fn () => $manifest);
+
+    $provider = new class($app) extends Illuminate\Support\ServiceProvider {
+        public function register()
+        {
+            throw new RuntimeException('provider failed');
+        }
+    };
+
+    $handler
+        ->shouldReceive('report')
+        ->withArgs(fn (SkipProviderException $e) => str_contains($e->getMessage(), 'provider failed'))
+        ->once();
+
+    $manifest->shouldReceive('getPackage')->andReturn('');
+
+    expect($app->register($provider))->toBe($provider);
 });
 
 it('gracefully skips a provider that fails to boot', function () {
