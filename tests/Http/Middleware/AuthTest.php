@@ -152,11 +152,28 @@ it('passes route parameters to the capability check', function () {
     expect($this->checked)->toBe([['edit_post', '12'], ['edit_post', 34]]);
 });
 
-it('denies access when the route parameter is missing', function () {
+it('passes the ID of WordPress objects to the capability check', function (string $class, string $key) {
     $this->capable = true;
 
-    expect(fn () => ($this->authorize)([], 'edit_post', 'post'))
+    class_exists($class) || eval("class {$class} { public \${$key}; }");
+
+    $object = (new ReflectionClass($class))->newInstanceWithoutConstructor();
+    $object->{$key} = 12;
+
+    ($this->authorize)(['object' => $object], 'edit_object', 'object');
+
+    expect($this->checked)->toBe([['edit_object', 12]]);
+})->with([
+    ['WP_Post', 'ID'],
+    ['WP_User', 'ID'],
+    ['WP_Term', 'term_id'],
+]);
+
+it('denies access when the object is missing', function (array $parameters) {
+    $this->capable = true;
+
+    expect(fn () => ($this->authorize)($parameters, 'edit_user', 'user'))
         ->toThrow(AuthorizationException::class)
         ->and($this->checked)
         ->toBe([]);
-});
+})->with(['no parameter' => [[]], 'null' => [['user' => null]], 'false' => [['user' => false]]]);
