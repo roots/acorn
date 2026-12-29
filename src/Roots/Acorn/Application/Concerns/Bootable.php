@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Roots\Acorn\Console\WpCliInput;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Throwable;
 use WP_CLI;
 
@@ -22,6 +23,11 @@ trait Bootable
      * The configuration used to boot the application.
      */
     protected array $bootConfiguration = [];
+
+    /**
+     * Indicates if the request passed the middleware for WordPress requests.
+     */
+    protected bool $continuesToWordPress = false;
 
     /**
      * Boot the application and handle the request.
@@ -159,6 +165,8 @@ trait Bootable
     protected function registerWordPressRoute(int $initialObLevel): void
     {
         Route::any('{any?}', fn () => tap(response(''), function (Response $response) use ($initialObLevel) {
+            $this->continuesToWordPress = true;
+
             foreach (headers_list() as $header) {
                 [$header, $value] = preg_split("/:\s{0,1}/", $header, 2);
 
@@ -240,6 +248,12 @@ trait Bootable
 
         $response = $kernel->handle($request);
 
+        if (! $this->continuesToWordPress) {
+            ob_end_clean();
+
+            $this->sendResponse($kernel, $request, $response);
+        }
+
         $response->headers->remove('cache-control');
 
         add_action('send_headers', fn () => $response->setStatusCode(http_response_code())->sendHeaders(), 100);
@@ -273,8 +287,14 @@ trait Bootable
     {
         $kernel = $this->make(HttpKernelContract::class);
 
-        $response = $kernel->handle($request);
+        $this->sendResponse($kernel, $request, $kernel->handle($request));
+    }
 
+    /**
+     * Send the response and end the request.
+     */
+    protected function sendResponse(HttpKernelContract $kernel, Request $request, SymfonyResponse $response): never
+    {
         $response->send();
 
         $kernel->terminate($request, $response);

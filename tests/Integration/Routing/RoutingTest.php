@@ -102,3 +102,66 @@ it('handles WordPress search route', function () {
     expect($response->getStatusCode())->toBe(200);
     expect((string) $response->getBody())->toHaveBodyClass('search');
 });
+
+it('sends the response of middleware that stops a WordPress request', function (
+    string $response,
+    int $status,
+    string $body,
+) {
+    $this->withRoutes(<<<PHP
+        <?php
+
+        class StopRequest
+        {
+            public function handle()
+            {
+                {$response}
+            }
+        }
+
+        app()->handleWordPressRequests();
+        app('router')->pushMiddlewareToGroup('wordpress', StopRequest::class);
+        PHP);
+
+    $client = new Client(['allow_redirects' => false, 'http_errors' => false]);
+    $response = $client->request('GET', 'http://web:8080/');
+
+    expect($response->getStatusCode())
+        ->toBe($status)
+        ->and((string) $response->getBody())
+        ->toContain($body)
+        ->not->toContain('</main>');
+})->with([
+    'redirect' => ['return redirect("/login");', 302, 'Redirecting'],
+    'response' => ['return response("Members only", 403);', 403, 'Members only'],
+    'exception' => ['abort(403);', 403, 'Forbidden'],
+]);
+
+it('renders WordPress when middleware lets the request through', function () {
+    $this->withRoutes(<<<'PHP'
+        <?php
+
+        class PassRequest
+        {
+            public function handle($request, $next)
+            {
+                $response = $next($request);
+                $response->headers->set('X-Passed', 'yes');
+
+                return $response;
+            }
+        }
+
+        app()->handleWordPressRequests();
+        app('router')->pushMiddlewareToGroup('wordpress', PassRequest::class);
+        PHP);
+
+    $response = (new Client(['http_errors' => false]))->request('GET', 'http://web:8080/');
+
+    expect($response->getStatusCode())
+        ->toBe(200)
+        ->and($response->getHeaderLine('X-Passed'))
+        ->toBe('yes')
+        ->and((string) $response->getBody())
+        ->toContain('</main>');
+});
