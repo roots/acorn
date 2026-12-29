@@ -6,11 +6,47 @@ use Illuminate\Container\Container;
 use Illuminate\Foundation\Console\ConfigCacheCommand as FoundationConfigCacheCommand;
 use Illuminate\Support\Facades\Facade;
 use Roots\Acorn\Console\Concerns\GetsFreshApplication;
+use Roots\Acorn\Console\Concerns\RunsForEachSite;
+use Symfony\Component\Console\Input\InputOption;
 
 class ConfigCacheCommand extends FoundationConfigCacheCommand
 {
     use GetsFreshApplication {
         getFreshConfiguration as getPristineConfiguration;
+    }
+    use RunsForEachSite;
+
+    /**
+     * Configure the command.
+     */
+    protected function configure(): void
+    {
+        parent::configure();
+
+        $this->addOption(
+            'network',
+            null,
+            InputOption::VALUE_NONE,
+            'Cache the configuration of every site on a multisite network',
+        );
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle()
+    {
+        if ($this->hasOption('network') && $this->option('network') && $this->laravel->cachesConfigurationPerSite()) {
+            $this->components->info('Caching the configuration of every site.');
+
+            return $this->runForEachSite('config:cache');
+        }
+
+        parent::handle();
+
+        return static::SUCCESS;
     }
 
     /**
