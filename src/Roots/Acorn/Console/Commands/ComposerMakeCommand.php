@@ -80,8 +80,6 @@ class ComposerMakeCommand extends GeneratorCommand
      */
     protected function replaceViews($stub, $views)
     {
-        // --views may be repeated (--views=index --views=partials.header)
-        // and each value may itself be a space- or comma-separated list.
         $views = collect(is_array($views) ? $views : [$views])
             ->flatMap(fn ($view) => preg_split('/[\s,]+/', (string) $view))
             ->filter()
