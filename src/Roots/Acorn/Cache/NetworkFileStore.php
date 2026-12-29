@@ -3,7 +3,9 @@
 namespace Roots\Acorn\Cache;
 
 use Illuminate\Cache\FileStore;
+use InvalidArgumentException;
 use RuntimeException;
+use UnexpectedValueException;
 
 class NetworkFileStore extends FileStore
 {
@@ -34,10 +36,11 @@ class NetworkFileStore extends FileStore
     }
 
     /**
-     * Delete each site's `blog_{id}` directory.
+     * Empty each site's `blog_{id}` directory.
      *
-     * Other directories are left alone, and a directory that can't be deleted
-     * doesn't stop the rest from being cleared.
+     * The directories are kept, since flushing a single site fails without
+     * one. Other directories are left alone, and a directory that can't be
+     * emptied doesn't stop the rest from being cleared.
      */
     protected function flushSites(string $directory): bool
     {
@@ -52,9 +55,11 @@ class NetworkFileStore extends FileStore
                 continue;
             }
 
-            $this->files->deleteDirectory($site);
+            try {
+                $this->files->cleanDirectory($site);
 
-            if ($this->files->exists($site)) {
+                $successful = $this->files->isEmptyDirectory($site) && $successful;
+            } catch (InvalidArgumentException|UnexpectedValueException) {
                 $successful = false;
             }
         }

@@ -40,6 +40,9 @@ class CacheClearCommand extends FoundationClearCommand
 
         if (
             ! $this->option('network')
+            || ! function_exists('is_multisite')
+            || ! is_multisite()
+            || ! ($config['per_site'] ?? true)
             || ($config['driver'] ?? null) !== 'file'
             || ! preg_match('#/blog_\d+$#', $config['path'] ?? '')
         ) {
