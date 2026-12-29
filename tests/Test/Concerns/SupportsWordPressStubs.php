@@ -26,6 +26,7 @@ trait SupportsWordPressStubs
             '__return_zero' => fn () => 0,
             '__return_empty_array' => fn () => [],
             '__return_empty_string' => fn () => '',
+            'is_multisite' => fn () => false,
             'locate_template' => fn ($path = null) => temp($path ?? 'locate_template'),
             'get_stylesheet_directory' => fn ($path = null) => temp($path ?? 'stylesheet_directory'),
             'get_template_directory' => fn ($path = null) => temp($path ?? 'template_directory'),
