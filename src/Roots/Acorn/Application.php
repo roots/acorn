@@ -11,6 +11,7 @@ use Illuminate\Foundation\ProviderRepository;
 use Illuminate\Support\Collection;
 use Illuminate\Support\ServiceProvider;
 use Roots\Acorn\Application\Concerns\Bootable;
+use Roots\Acorn\Application\Concerns\CachesConfigurationPerSite;
 use Roots\Acorn\Configuration\ApplicationBuilder;
 use Roots\Acorn\Exceptions\SkipProviderException;
 use Roots\Acorn\Filesystem\Filesystem;
@@ -23,6 +24,7 @@ use Throwable;
 class Application extends FoundationApplication
 {
     use Bootable;
+    use CachesConfigurationPerSite;
 
     /**
      * The Acorn framework version.
