@@ -4,6 +4,7 @@ namespace Roots\Acorn;
 
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Application as FoundationApplication;
 use Illuminate\Foundation\PackageManifest as FoundationPackageManifest;
 use Illuminate\Foundation\ProviderRepository;
@@ -378,6 +379,8 @@ class Application extends FoundationApplication
 
             $e = new SkipProviderException($message, 0, $e);
         }
+
+        throw_unless($this->bound(ExceptionHandler::class), $e);
 
         if (method_exists($packages = $this->make(PackageManifest::class), 'getPackage')) {
             $e->setPackage($packages->getPackage($providerName));
