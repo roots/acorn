@@ -162,11 +162,17 @@ it('preserves the original error when a base provider fails during construction 
         $exception = $e;
     }
 
-    expect($exception)->toBeInstanceOf(SkipProviderException::class)
-        ->and($exception->getMessage())->toContain('the original error')
-        ->and($exception->getMessage())->not->toContain('must be present and writable')
-        ->and($exception->getPrevious())->toBeInstanceOf(RuntimeException::class)
-        ->and($exception->getPrevious()->getMessage())->toBe('the original error');
+    expect($exception)
+        ->toBeInstanceOf(SkipProviderException::class)
+        ->and($exception->getMessage())
+        ->toContain('the original error')
+        ->and($exception->getMessage())
+        ->not
+        ->toContain('must be present and writable')
+        ->and($exception->getPrevious())
+        ->toBeInstanceOf(RuntimeException::class)
+        ->and($exception->getPrevious()->getMessage())
+        ->toBe('the original error');
 });
 
 it('preserves the original error when a base provider fails during construction with cache storage present', function () {
@@ -184,11 +190,17 @@ it('preserves the original error when a base provider fails during construction 
         $exception = $e;
     }
 
-    expect($exception)->toBeInstanceOf(SkipProviderException::class)
-        ->and($exception->getMessage())->toContain('the original error')
-        ->and($exception->getMessage())->not->toContain('is not instantiable')
-        ->and($exception->getPrevious())->toBeInstanceOf(RuntimeException::class)
-        ->and($exception->getPrevious()->getMessage())->toBe('the original error');
+    expect($exception)
+        ->toBeInstanceOf(SkipProviderException::class)
+        ->and($exception->getMessage())
+        ->toContain('the original error')
+        ->and($exception->getMessage())
+        ->not
+        ->toContain('is not instantiable')
+        ->and($exception->getPrevious())
+        ->toBeInstanceOf(RuntimeException::class)
+        ->and($exception->getPrevious()->getMessage())
+        ->toBe('the original error');
 });
 
 it('gracefully skips a provider that fails to register after initialization', function () {

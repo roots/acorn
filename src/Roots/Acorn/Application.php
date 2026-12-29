@@ -380,9 +380,7 @@ class Application extends FoundationApplication
             $e = new SkipProviderException($message, 0, $e);
         }
 
-        if (! $this->bound(ExceptionHandler::class)) {
-            throw $e;
-        }
+        throw_unless($this->bound(ExceptionHandler::class), $e);
 
         if (method_exists($packages = $this->make(PackageManifest::class), 'getPackage')) {
             $e->setPackage($packages->getPackage($providerName));
