@@ -21,15 +21,28 @@ beforeEach(function () {
                 PHP_BINARY,
                 '-d',
                 'display_errors=stderr',
+                '-d',
+                'error_log=',
                 __DIR__ . '/__fixtures__/fallback_storage_path.php',
                 $this->base,
                 $this->content,
                 ...array_map(fn ($key) => "{$key}=" . rawurlencode($options[$key]), array_keys($options)),
             ],
-            env: $env + ['ACORN_STORAGE_PATH' => false, 'ACORN_BOOTSTRAP_PATH' => false],
+            env: $env
+            + [
+                'ACORN_STORAGE_PATH' => false,
+                'ACORN_BOOTSTRAP_PATH' => false,
+                'LARAVEL_STORAGE_PATH' => false,
+                'APP_PACKAGES_CACHE' => false,
+                'APP_SERVICES_CACHE' => false,
+            ],
         );
 
-        return json_decode($process->mustRun()->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+        $result = json_decode($process->mustRun()->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->errors = $process->getErrorOutput();
+
+        return $result;
     };
 
     // A file in place of a directory can't be written to by any user, including root.
@@ -47,7 +60,12 @@ beforeEach(function () {
             ->and($result['exception']['class'] ?? null)
             ->toBe(RuntimeException::class)
             ->and($result['exception']['message'])
-            ->toContain($this->storage, 'ACORN_STORAGE_PATH', 'https://roots.io/acorn/docs/hosting/');
+            ->toContain(
+                $this->storage,
+                'ACORN_STORAGE_PATH',
+                'framework/cache',
+                'https://roots.io/acorn/docs/hosting/',
+            );
     };
 });
 
@@ -84,6 +102,43 @@ it('throws a single exception when only part of the fallback storage directory c
     ($this->block)("{$this->storage}/framework");
 
     ($this->expectStorageException)(($this->bootstrap)());
+});
+
+it('throws when a file is in place of the cache directory', function () {
+    ($this->block)("{$this->storage}/framework/cache");
+
+    ($this->expectStorageException)(($this->bootstrap)());
+});
+
+it('only logs directories that are not needed to boot when debugging', function (array $options, array $logged) {
+    ($this->block)("{$this->storage}/logs");
+
+    $result = ($this->bootstrap)($options);
+
+    expect($result['exception'])
+        ->toBeNull()
+        ->and($result['warnings'])
+        ->toBe([])
+        ->and($this->errors)
+        ->when($logged === [], fn ($errors) => $errors->toBe(''))
+        ->unless($logged === [], fn ($errors) => $errors->toContain($this->storage, ...$logged));
+})->with([
+    'debugging' => [['debug' => '1'], ['[logs]', 'ACORN_STORAGE_PATH', 'framework/cache']],
+    'not debugging' => [[], []],
+]);
+
+it('does not log an error when the directories can be created', function () {
+    ($this->bootstrap)(['debug' => '1']);
+
+    expect($this->errors)->toBe('');
+});
+
+it('does not blame the fallback storage directory for a manifest in a similarly named one', function () {
+    $result = ($this->bootstrap)(env: [
+        'APP_SERVICES_CACHE' => "{$this->storage}-other/services.php",
+    ]);
+
+    expect($result['exception']['message'] ?? '')->not->toContain('ACORN_STORAGE_PATH');
 });
 
 it('throws when existing fallback storage directories are read-only', function () {
@@ -127,7 +182,7 @@ it('does not require writable fallback storage when the manifests are stored els
         'APP_SERVICES_CACHE' => 'services.php',
     ]);
 
-    expect($result['exception'])->toBeNull();
+    expect($result['exception'])->toBeNull()->and($result['warnings'])->toBe([]);
 });
 
 it('does not require writable fallback storage when another storage path is passed to withPaths', function () {

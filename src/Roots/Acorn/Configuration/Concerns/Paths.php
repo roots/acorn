@@ -154,12 +154,14 @@ trait Paths
         $files = new Filesystem();
         $path = Str::finish(WP_CONTENT_DIR, '/cache/acorn');
 
-        foreach ([
+        $directories = [
             'framework/cache/data',
             'framework/views',
             'framework/sessions',
             'logs',
-        ] as $directory) {
+        ];
+
+        foreach ($directories as $directory) {
             if ($files->isDirectory("{$path}/{$directory}")) {
                 continue;
             }
@@ -170,7 +172,7 @@ trait Paths
         // Another storage path can still be passed to `withPaths()`, so wait until the manifests are needed.
         $this->app->beforeBootstrapping(RegisterFacades::class, fn (
             Application $app,
-        ) => $this->ensureFallbackStorageIsUsable($app, $path));
+        ) => $this->ensureFallbackStorageIsUsable($app, $path, $directories));
 
         return $path;
     }
@@ -178,23 +180,46 @@ trait Paths
     /**
      * Ensure that the package and service manifests can be read from or written to the fallback storage path.
      *
+     * Acorn can boot without the other directories, so missing ones are only logged when debugging.
+     *
+     * @param  string[]  $directories
+     *
      * @throws RuntimeException
      */
-    protected function ensureFallbackStorageIsUsable(Application $app, string $path): void
+    protected function ensureFallbackStorageIsUsable(Application $app, string $path, array $directories): void
     {
         if ($app->storagePath() !== $path) {
             return;
         }
 
         foreach ([$app->getCachedPackagesPath(), $app->getCachedServicesPath()] as $manifest) {
-            if (! Str::startsWith($manifest, $path) || is_file($manifest) || is_writable(dirname($manifest))) {
+            if (! Str::startsWith($manifest, "{$path}/") || is_file($manifest)) {
+                continue;
+            }
+
+            if (is_dir($directory = dirname($manifest)) && is_writable($directory)) {
                 continue;
             }
 
             throw new RuntimeException(
                 "The Acorn storage directory [{$path}] must be present and writable. "
-                . 'Set ACORN_STORAGE_PATH to a writable directory: https://roots.io/acorn/docs/hosting/',
+                . 'Set ACORN_STORAGE_PATH to a writable directory that contains framework/cache: '
+                . 'https://roots.io/acorn/docs/hosting/',
             );
+        }
+
+        if (! defined('WP_DEBUG') || ! WP_DEBUG) {
+            return;
+        }
+
+        if ($missing = array_filter($directories, fn ($directory) => ! @is_dir("{$path}/{$directory}"))) {
+            error_log(sprintf(
+                'Acorn could not create [%s] in the storage directory [%s]. '
+                . 'Make it writable, or set ACORN_STORAGE_PATH to a writable directory that contains framework/cache: '
+                . 'https://roots.io/acorn/docs/hosting/',
+                implode(', ', $missing),
+                $path,
+            ));
         }
     }
 }

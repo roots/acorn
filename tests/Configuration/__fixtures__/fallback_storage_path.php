@@ -8,6 +8,7 @@
  * Usage: php fallback_storage_path.php <base-path> <content-path> [<option>=<value>...]
  *
  * Options:
+ *  - debug: enable `WP_DEBUG`
  *  - constant: value for the `ACORN_STORAGE_PATH` constant
  *  - storage: storage path passed to a second `withPaths()` call, as done after `Application::configure()`
  *
@@ -50,6 +51,7 @@ parse_str(implode('&', array_slice($argv, 3)), $options);
 
 define('WP_CONTENT_DIR', $argv[2]);
 define('WP_PLUGIN_DIR', $argv[2] . '/plugins');
+define('WP_DEBUG', isset($options['debug']));
 
 if (isset($options['constant'])) {
     define('ACORN_STORAGE_PATH', $options['constant']);
