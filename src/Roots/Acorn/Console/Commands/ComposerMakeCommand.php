@@ -102,7 +102,12 @@ class ComposerMakeCommand extends GeneratorCommand
     {
         return [
             ['force', null, InputOption::VALUE_NONE, 'Create the class even if the view composer already exists'],
-            ['views', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'The views served by the composer (may be repeated, or space/comma separated)'],
+            [
+                'views',
+                null,
+                InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
+                'The views served by the composer (may be repeated, or space/comma separated)',
+            ],
         ];
     }
 }

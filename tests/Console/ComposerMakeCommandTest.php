@@ -1,39 +1,54 @@
 <?php
 
+use Illuminate\Config\Repository;
+use Illuminate\Console\Application as Artisan;
+use Illuminate\Container\Container;
+use Illuminate\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
+use Roots\Acorn\Application;
 use Roots\Acorn\Console\Commands\ComposerMakeCommand;
+use Roots\Acorn\Tests\Test\TestCase;
+use Symfony\Component\Console\Exception\RuntimeException;
+use Symfony\Component\Console\Input\StringInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 
-function replaceComposerViews($views): string
-{
-    $command = new ComposerMakeCommand(new Filesystem());
-    $method = new ReflectionMethod($command, 'replaceViews');
-    $method->setAccessible(true);
+use function Roots\Acorn\Tests\temp;
 
-    return $method->invoke($command, 'protected static $views = [DummyViews];', $views);
-}
+uses(TestCase::class);
 
-it('accepts values for the --views option', function () {
-    $command = new ComposerMakeCommand(new Filesystem());
-    $option = $command->getDefinition()->getOption('views');
+beforeEach(function () {
+    $this->make = function (string $options) {
+        $namespace = 'App' . uniqid();
 
-    expect($option->acceptValue())->toBeTrue()
-        ->and($option->isArray())->toBeTrue();
+        $app = new Application(temp("make_composer/{$namespace}"));
+        $app->useNamespace($namespace);
+        $app->instance('config', new Repository());
+
+        $artisan = new Artisan($app, new Dispatcher($app), 'testing');
+        $artisan->setAutoExit(false);
+        $artisan->add(new ComposerMakeCommand(new Filesystem()));
+        $artisan->run(new StringInput("make:composer Example {$options}"), new BufferedOutput());
+
+        require $app->path('View/Composers/Example.php');
+
+        return "{$namespace}\\View\\Composers\\Example";
+    };
 });
 
-it('generates the views passed to --views', function () {
-    expect(replaceComposerViews(['index', 'partials.header']))
-        ->toContain("'index',")
-        ->toContain("'partials.header'");
+afterEach(function () {
+    Container::setInstance(null);
 });
 
-it('accepts space and comma separated --views values', function () {
-    expect(replaceComposerViews(['index partials.header,partials.footer']))
-        ->toContain("'index',")
-        ->toContain("'partials.header',")
-        ->toContain("'partials.footer'");
-});
+it('generates a composer with the given views', function (string $options, $views) {
+    expect(($this->make)($options)::views())->toBe($views);
+})->with([
+    'one view' => ['--views=index', ['index']],
+    'repeated option' => ['--views=index --views=partials.header', ['index', 'partials.header']],
+    'separated list' => ['--views="index partials.header,mail::*"', ['index', 'partials.header', 'mail::*']],
+    'quotes and backslashes' => ["--views=\"it's\\\\here\"", ["it's\\here"]],
+    'no views' => ['', 'example'],
+]);
 
-it('leaves a placeholder when no views are given', function () {
-    expect(replaceComposerViews([]))->toContain('[//];')
-        ->and(replaceComposerViews(null))->toContain('[//];');
-});
+it('requires a value for --views', function () {
+    ($this->make)('--views');
+})->throws(RuntimeException::class, 'requires a value');
