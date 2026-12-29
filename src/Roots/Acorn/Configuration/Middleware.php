@@ -19,6 +19,8 @@ use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Arr;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+use Roots\Acorn\Http\Middleware\Authenticate;
+use Roots\Acorn\Http\Middleware\Authorize;
 use Roots\Acorn\Session\Middleware\StartSession;
 use Spark\Http\Middleware\VerifyBillableIsSubscribed;
 
@@ -137,11 +139,11 @@ class Middleware extends FoundationMiddleware
     protected function defaultAliases()
     {
         $aliases = [
-            // 'auth' => \Illuminate\Auth\Middleware\Authenticate::class,
+            'auth' => Authenticate::class,
             // 'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
             'auth.session' => AuthenticateSession::class,
             'cache.headers' => SetCacheHeaders::class,
-            // 'can' => \Illuminate\Auth\Middleware\Authorize::class,
+            'can' => Authorize::class,
             // 'guest' => \Illuminate\Auth\Middleware\RedirectIfAuthenticated::class,
             // 'password.confirm' => \Illuminate\Auth\Middleware\RequirePassword::class,
             'precognitive' => HandlePrecognitiveRequests::class,
