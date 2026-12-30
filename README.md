@@ -58,9 +58,13 @@ Roots is an independent open source org, supported only by developers like you. 
 * `illuminate/pagination`
 * `illuminate/pipeline`
 * `illuminate/queue`
+* `illuminate/redis` ([install separately](https://roots.io/acorn/docs/laravel-redis-configuration/))
+* `illuminate/reflection`
 * `illuminate/routing`
 * `illuminate/session`
 * `illuminate/support`
+* `illuminate/testing`
+* `illuminate/translation` (use `trans()`, since `__()` is WordPress's)
 * `illuminate/validation`
 * `illuminate/view`
 
@@ -70,8 +74,6 @@ Roots is an independent open source org, supported only by developers like you. 
   * `illuminate/broadcasting`
   * `illuminate/mail`
   * `illuminate/notifications`
-  * `illuminate/redis`
-  * `illuminate/translation`
 
 </details>
 
