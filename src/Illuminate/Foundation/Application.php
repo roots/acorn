@@ -53,7 +53,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
      *
      * @var string
      */
-    const VERSION = '13.49.0';
+    const VERSION = '13.50.0';
 
     /**
      * The base path for the Laravel installation.
@@ -271,7 +271,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
             isset($_SERVER['APP_BASE_PATH']) => $_SERVER['APP_BASE_PATH'],
             default => dirname(array_values(array_filter(
                 array_keys(ClassLoader::getRegisteredLoaders()),
-                fn ($path): bool => ! str_starts_with($path, 'phar://'),
+                fn (int|string $path): bool => ! str_starts_with($path, 'phar://'),
             ))[0]),
         };
     }
@@ -1157,6 +1157,10 @@ class Application extends Container implements ApplicationContract, CachesConfig
             $this->call([$provider, 'boot']);
         }
 
+        if ($this->runningInConsole() && method_exists($provider, 'bootConsole')) {
+            $this->call([$provider, 'bootConsole']);
+        }
+
         $provider->callBootedCallbacks();
     }
 
@@ -1369,6 +1373,16 @@ class Application extends Container implements ApplicationContract, CachesConfig
     public function getCachedEventsPath()
     {
         return $this->normalizeCachePath('APP_EVENTS_CACHE', 'cache/events.php');
+    }
+
+    /**
+     * Get the path to the preload file.
+     *
+     * @return string
+     */
+    public function getCachedPreloadPath()
+    {
+        return $this->normalizeCachePath('APP_PRELOAD_CACHE', 'cache/preload.php');
     }
 
     /**

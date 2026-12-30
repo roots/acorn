@@ -23,6 +23,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\WithCachedConnections;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\WithoutMiddleware;
 use Illuminate\Http\Client\Response;
@@ -44,6 +45,8 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Validator;
 use Illuminate\View\Component;
+use JMac\Testing\Double;
+use JMac\Testing\DoubleInterface;
 use Laravel\Prompts\Prompt;
 use Mockery;
 use Mockery\LegacyMockInterface;
@@ -95,6 +98,10 @@ trait InteractsWithTestCaseLifecycle
      */
     protected function setUpTheTestEnvironment(): void
     {
+        if (Facade::usesDouble()) {
+            Double::enableAutoVerify();
+        }
+
         Facade::clearResolvedInstances();
 
         if (! $this->app) {
@@ -174,6 +181,10 @@ trait InteractsWithTestCaseLifecycle
 
         $this->flushState();
 
+        if (Facade::usesDouble()) {
+            Double::verifyAll(testFailed: ! $this->status()->isSuccess());
+        }
+
         if ($this->callbackException) {
             throw $this->callbackException;
         }
@@ -201,6 +212,7 @@ trait InteractsWithTestCaseLifecycle
         Lottery::determineResultsNormally();
         Markdown::flushState();
         Migrator::withoutMigrations([]);
+        Once::enable();
         Once::flush();
         PreventRequestsDuringMaintenance::flushState();
         Prompt::flushState();
@@ -228,7 +240,7 @@ trait InteractsWithTestCaseLifecycle
 
         $database = $this->app->make('db');
 
-        if (! $database instanceof DatabaseManager || $database instanceof LegacyMockInterface) {
+        if (! $database instanceof DatabaseManager || $database instanceof LegacyMockInterface || $database instanceof DoubleInterface) {
             return;
         }
 
@@ -245,6 +257,10 @@ trait InteractsWithTestCaseLifecycle
     protected function setUpTraits()
     {
         $uses = $this->traitsUsedByTest ?? class_uses_recursive(static::class);
+
+        if (isset($uses[WithCachedConnections::class])) {
+            $this->restoreCachedConnections();
+        }
 
         if (isset($uses[RefreshDatabase::class])) {
             $this->refreshDatabase();
