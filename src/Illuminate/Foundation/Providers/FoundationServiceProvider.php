@@ -8,6 +8,7 @@ use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Contracts\Foundation\ExceptionRenderer;
 use Illuminate\Contracts\Foundation\MaintenanceMode as MaintenanceModeContract;
 use Illuminate\Contracts\View\Factory;
@@ -27,6 +28,7 @@ use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Queue\Events\JobAttempted;
 use Illuminate\Support\AggregateServiceProvider;
 use Illuminate\Support\Defer\DeferredCallbackCollection;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Uri;
 use Illuminate\Testing\LoggedExceptionCollection;
@@ -67,17 +69,47 @@ class FoundationServiceProvider extends AggregateServiceProvider
      */
     public function boot()
     {
-        if ($this->app->runningInConsole()) {
-            $this->publishes([
-                __DIR__.'/../Exceptions/views' => $this->app->resourcePath('views/errors/'),
-            ], 'laravel-errors');
-        }
-
         if ($this->app->hasDebugModeEnabled() && ! $this->app->has(ExceptionRenderer::class)) {
             $this->app->make(Listener::class)->registerListeners(
                 $this->app->make(Dispatcher::class)
             );
         }
+
+        $this->registerVitePrefetchRoute();
+    }
+
+    /**
+     * Bootstrap any console services.
+     *
+     * @return void
+     */
+    public function bootConsole()
+    {
+        $this->publishes([
+            __DIR__.'/../Exceptions/views' => $this->app->resourcePath('views/errors/'),
+        ], 'laravel-errors');
+    }
+
+    /**
+     * Register the route that serves the assets Vite should prefetch.
+     *
+     * @return void
+     */
+    protected function registerVitePrefetchRoute()
+    {
+        if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
+            return;
+        }
+
+        $this->app->booted(function ($app): void {
+            $vite = $app->make(Vite::class);
+
+            if (($uri = $vite->prefetchRoute()) === null) {
+                return;
+            }
+
+            Route::get($uri, [Vite::class, 'handlePrefetchRequest'])->name($vite->prefetchRouteName());
+        });
     }
 
     /**
