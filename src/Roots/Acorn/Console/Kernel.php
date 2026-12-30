@@ -31,9 +31,12 @@ use Illuminate\Foundation\Console\ConsoleMakeCommand;
 use Illuminate\Foundation\Console\EnvironmentCommand;
 use Illuminate\Foundation\Console\EventCacheCommand;
 use Illuminate\Foundation\Console\EventClearCommand;
+use Illuminate\Foundation\Console\EventListCommand;
 use Illuminate\Foundation\Console\JobMakeCommand;
 use Illuminate\Foundation\Console\Kernel as FoundationConsoleKernel;
+use Illuminate\Foundation\Console\ListenerMakeCommand;
 use Illuminate\Foundation\Console\ModelMakeCommand;
+use Illuminate\Foundation\Console\ObserverMakeCommand;
 use Illuminate\Foundation\Console\PackageDiscoverCommand;
 use Illuminate\Foundation\Console\PolicyMakeCommand;
 use Illuminate\Foundation\Console\ProviderMakeCommand;
@@ -106,8 +109,11 @@ class Kernel extends FoundationConsoleKernel
         EnvironmentCommand::class,
         EventCacheCommand::class,
         EventClearCommand::class,
+        EventListCommand::class,
         JobMakeCommand::class,
+        ListenerMakeCommand::class,
         ModelMakeCommand::class,
+        ObserverMakeCommand::class,
         PackageDiscoverCommand::class,
         PolicyMakeCommand::class,
         ProviderMakeCommand::class,
