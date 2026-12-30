@@ -116,7 +116,7 @@ jobs:
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Check upstream config changes
+      - name: Check upstream config and command changes
         if: steps.changes.outputs.has_changes == 'true'
         timeout-minutes: 5
         continue-on-error: true
@@ -157,6 +157,12 @@ jobs:
 
           if ! changes > "$NOTE"; then
             echo "Couldn't check upstream config changes." > "$NOTE"
+          fi
+
+          COMMANDS=$(git diff origin/main -- src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php | sed -nE "s/^\+ +'[A-Za-z]+' => ([A-Za-z]+)::class,$/- \`\1\`/p")
+
+          if [ -n "$COMMANDS" ]; then
+            printf '\nNew Laravel commands (add the ones that make sense to Console/Kernel.php):\n%s\n' "$COMMANDS" >> "$NOTE"
           fi
 
           cat "$NOTE"
