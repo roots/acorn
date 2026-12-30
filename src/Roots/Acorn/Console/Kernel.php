@@ -16,6 +16,7 @@ use Illuminate\Console\Signals;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Console\DbCommand;
+use Illuminate\Database\Console\Factories\FactoryMakeCommand;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\Console\Seeds\SeederMakeCommand;
 use Illuminate\Database\Console\TableCommand;
@@ -25,19 +26,28 @@ use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Foundation\Console\ClearCompiledCommand;
 use Illuminate\Foundation\Console\ComponentMakeCommand;
+use Illuminate\Foundation\Console\ConfigShowCommand;
 use Illuminate\Foundation\Console\ConsoleMakeCommand;
 use Illuminate\Foundation\Console\EnvironmentCommand;
 use Illuminate\Foundation\Console\EventCacheCommand;
 use Illuminate\Foundation\Console\EventClearCommand;
+use Illuminate\Foundation\Console\EventListCommand;
 use Illuminate\Foundation\Console\JobMakeCommand;
 use Illuminate\Foundation\Console\Kernel as FoundationConsoleKernel;
+use Illuminate\Foundation\Console\ListenerMakeCommand;
 use Illuminate\Foundation\Console\ModelMakeCommand;
+use Illuminate\Foundation\Console\ObserverMakeCommand;
 use Illuminate\Foundation\Console\PackageDiscoverCommand;
+use Illuminate\Foundation\Console\PolicyMakeCommand;
 use Illuminate\Foundation\Console\ProviderMakeCommand;
+use Illuminate\Foundation\Console\RequestMakeCommand;
+use Illuminate\Foundation\Console\ResourceMakeCommand;
 use Illuminate\Foundation\Console\RouteClearCommand;
 use Illuminate\Foundation\Console\RouteListCommand;
+use Illuminate\Foundation\Console\RuleMakeCommand;
 use Illuminate\Foundation\Console\StorageLinkCommand;
 use Illuminate\Foundation\Console\StorageUnlinkCommand;
+use Illuminate\Foundation\Console\TestMakeCommand;
 use Illuminate\Foundation\Console\ViewClearCommand;
 use Illuminate\Queue\Console\BatchesTableCommand;
 use Illuminate\Queue\Console\FailedTableCommand;
@@ -86,6 +96,7 @@ class Kernel extends FoundationConsoleKernel
     protected $commands = [
         ForgetCommand::class,
         DbCommand::class,
+        FactoryMakeCommand::class,
         SeedCommand::class,
         SeederMakeCommand::class,
         TableCommand::class,
@@ -93,18 +104,27 @@ class Kernel extends FoundationConsoleKernel
         ClearCompiledCommand::class,
         ComponentMakeCommand::class,
         ConfigClearCommand::class,
+        ConfigShowCommand::class,
         ConsoleMakeCommand::class,
         EnvironmentCommand::class,
         EventCacheCommand::class,
         EventClearCommand::class,
+        EventListCommand::class,
         JobMakeCommand::class,
+        ListenerMakeCommand::class,
         ModelMakeCommand::class,
+        ObserverMakeCommand::class,
         PackageDiscoverCommand::class,
+        PolicyMakeCommand::class,
         ProviderMakeCommand::class,
+        RequestMakeCommand::class,
+        ResourceMakeCommand::class,
         RouteClearCommand::class,
         RouteListCommand::class,
+        RuleMakeCommand::class,
         StorageLinkCommand::class,
         StorageUnlinkCommand::class,
+        TestMakeCommand::class,
         ViewClearCommand::class,
         BatchesTableCommand::class,
         \Illuminate\Queue\Console\ClearCommand::class,

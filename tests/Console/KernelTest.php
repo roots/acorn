@@ -3,10 +3,14 @@
 use Illuminate\Console\Scheduling\SchedulePauseCommand;
 use Illuminate\Console\Scheduling\ScheduleResumeCommand;
 use Illuminate\Console\Signals;
+use Illuminate\Database\Console\Factories\FactoryMakeCommand;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Console\EventCacheCommand;
 use Illuminate\Foundation\Console\EventClearCommand;
+use Illuminate\Foundation\Console\PolicyMakeCommand;
+use Illuminate\Foundation\Console\RequestMakeCommand;
+use Illuminate\Foundation\Console\TestMakeCommand;
 use Roots\Acorn\Application;
 use Roots\Acorn\Console\Kernel;
 use Roots\Acorn\Tests\Test\TestCase;
@@ -71,4 +75,19 @@ it('registers event:cache and event:clear', function () {
         ->toBeInstanceOf(EventCacheCommand::class)
         ->and($kernel->findCommand('event:clear'))
         ->toBeInstanceOf(EventClearCommand::class);
+});
+
+it('registers the commands that make:model and make:controller call', function () {
+    $this->app->instance('files', new Filesystem());
+
+    $kernel = new Kernel($this->app, new Dispatcher($this->app));
+
+    expect($kernel->findCommand('make:factory'))
+        ->toBeInstanceOf(FactoryMakeCommand::class)
+        ->and($kernel->findCommand('make:policy'))
+        ->toBeInstanceOf(PolicyMakeCommand::class)
+        ->and($kernel->findCommand('make:request'))
+        ->toBeInstanceOf(RequestMakeCommand::class)
+        ->and($kernel->findCommand('make:test'))
+        ->toBeInstanceOf(TestMakeCommand::class);
 });
