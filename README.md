@@ -72,7 +72,7 @@ Roots is an independent open source org, supported only by developers like you. 
   <summary><b>Unsupported components</b></summary>
 
   * `illuminate/broadcasting`
-  * `illuminate/mail`
+  * `illuminate/mail` (use [Acorn Mail](https://github.com/roots/acorn-mail) to send WordPress email over SMTP)
   * `illuminate/notifications`
 
 </details>
