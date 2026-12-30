@@ -133,8 +133,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | This value determines the classes that can be unserialized from cache
-    | storage. By default, collections and common WordPress objects can be
-    | cached. Add your own classes here to cache other types of objects.
+    | storage. By default, only collections and common WordPress objects are
+    | allowed, to limit gadget chain attacks if your APP_KEY is leaked. Add
+    | your own classes here to cache other types of objects.
     |
     */
 
