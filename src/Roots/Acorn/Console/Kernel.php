@@ -26,6 +26,7 @@ use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Foundation\Console\ClearCompiledCommand;
 use Illuminate\Foundation\Console\ComponentMakeCommand;
+use Illuminate\Foundation\Console\ConfigShowCommand;
 use Illuminate\Foundation\Console\ConsoleMakeCommand;
 use Illuminate\Foundation\Console\EnvironmentCommand;
 use Illuminate\Foundation\Console\EventCacheCommand;
@@ -37,8 +38,10 @@ use Illuminate\Foundation\Console\PackageDiscoverCommand;
 use Illuminate\Foundation\Console\PolicyMakeCommand;
 use Illuminate\Foundation\Console\ProviderMakeCommand;
 use Illuminate\Foundation\Console\RequestMakeCommand;
+use Illuminate\Foundation\Console\ResourceMakeCommand;
 use Illuminate\Foundation\Console\RouteClearCommand;
 use Illuminate\Foundation\Console\RouteListCommand;
+use Illuminate\Foundation\Console\RuleMakeCommand;
 use Illuminate\Foundation\Console\StorageLinkCommand;
 use Illuminate\Foundation\Console\StorageUnlinkCommand;
 use Illuminate\Foundation\Console\TestMakeCommand;
@@ -98,6 +101,7 @@ class Kernel extends FoundationConsoleKernel
         ClearCompiledCommand::class,
         ComponentMakeCommand::class,
         ConfigClearCommand::class,
+        ConfigShowCommand::class,
         ConsoleMakeCommand::class,
         EnvironmentCommand::class,
         EventCacheCommand::class,
@@ -108,8 +112,10 @@ class Kernel extends FoundationConsoleKernel
         PolicyMakeCommand::class,
         ProviderMakeCommand::class,
         RequestMakeCommand::class,
+        ResourceMakeCommand::class,
         RouteClearCommand::class,
         RouteListCommand::class,
+        RuleMakeCommand::class,
         StorageLinkCommand::class,
         StorageUnlinkCommand::class,
         TestMakeCommand::class,
