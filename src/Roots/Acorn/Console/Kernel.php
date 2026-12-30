@@ -16,6 +16,7 @@ use Illuminate\Console\Signals;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Console\DbCommand;
+use Illuminate\Database\Console\Factories\FactoryMakeCommand;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\Console\Seeds\SeederMakeCommand;
 use Illuminate\Database\Console\TableCommand;
@@ -33,11 +34,14 @@ use Illuminate\Foundation\Console\JobMakeCommand;
 use Illuminate\Foundation\Console\Kernel as FoundationConsoleKernel;
 use Illuminate\Foundation\Console\ModelMakeCommand;
 use Illuminate\Foundation\Console\PackageDiscoverCommand;
+use Illuminate\Foundation\Console\PolicyMakeCommand;
 use Illuminate\Foundation\Console\ProviderMakeCommand;
+use Illuminate\Foundation\Console\RequestMakeCommand;
 use Illuminate\Foundation\Console\RouteClearCommand;
 use Illuminate\Foundation\Console\RouteListCommand;
 use Illuminate\Foundation\Console\StorageLinkCommand;
 use Illuminate\Foundation\Console\StorageUnlinkCommand;
+use Illuminate\Foundation\Console\TestMakeCommand;
 use Illuminate\Foundation\Console\ViewClearCommand;
 use Illuminate\Queue\Console\BatchesTableCommand;
 use Illuminate\Queue\Console\FailedTableCommand;
@@ -86,6 +90,7 @@ class Kernel extends FoundationConsoleKernel
     protected $commands = [
         ForgetCommand::class,
         DbCommand::class,
+        FactoryMakeCommand::class,
         SeedCommand::class,
         SeederMakeCommand::class,
         TableCommand::class,
@@ -100,11 +105,14 @@ class Kernel extends FoundationConsoleKernel
         JobMakeCommand::class,
         ModelMakeCommand::class,
         PackageDiscoverCommand::class,
+        PolicyMakeCommand::class,
         ProviderMakeCommand::class,
+        RequestMakeCommand::class,
         RouteClearCommand::class,
         RouteListCommand::class,
         StorageLinkCommand::class,
         StorageUnlinkCommand::class,
+        TestMakeCommand::class,
         ViewClearCommand::class,
         BatchesTableCommand::class,
         \Illuminate\Queue\Console\ClearCommand::class,
